@@ -3,7 +3,7 @@ import * as path from 'path'
 import * as fs from 'fs'
 
 type CsvCityData = {
-    Rank: string,
+	Rank: number,
     Metro: string,
     'New housing units authorized per 1k existing homes (2024)': string,
     'New housing units authorized per 1k existing homes (2022)':string,
@@ -14,15 +14,15 @@ type CsvCityData = {
     Population: string
 }
 
-type USCityProperties = {
-    rank: Number;
+export type USCityProperties = {
+	rank: number;
     name: string;
     state: string;
-    newHomesPer1K22: number; // 2022
+    newHomesPer1k22: number; // 2022
     totalNewHomes22: number // 2022
     newHomesPer1k24: number; // 2024
     totalNewHomes24: number; // 2024
-    medianPrice: number;
+    medianPrice: number | null;
     population: number;
 }
 
@@ -59,10 +59,10 @@ type USCityProperties = {
                 const [city, state] = c.Metro.split(',')
  
                 const singleCity:USCityProperties = {
-                    rank: toNumber(c.Rank),
+					rank: c['Rank'],
                     name: city,
                     state: state.trim(),
-                    newHomesPer1K22: toNumber(c['New housing units authorized per 1k existing homes (2022)']),
+                    newHomesPer1k22: toNumber(c['New housing units authorized per 1k existing homes (2022)']),
                     totalNewHomes22: toNumber(c['Total new housing units authorized (2022)']),
                     newHomesPer1k24: toNumber(c['New housing units authorized per 1k existing homes (2024)']),
                     totalNewHomes24: toNumber(c['Total new housing units authorized (2024)']),

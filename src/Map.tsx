@@ -15,7 +15,7 @@ function Map() {
   const mapContainerRef = useRef<HTMLDivElement | null>(null)
   const [inputValue, setInputValue] = useState('')
   const [ isMapLoaded, setIsMapLoaded ] = useState(false)
-  const { year } = useAppContext()
+  const { year, selectedFeature } = useAppContext()
 
 
   useEffect(() => {
@@ -140,7 +140,6 @@ function Map() {
   }, [])
 
   useEffect(() => {
-    console.log("runs")
     const currentYear = year.includes('22') ? 'newHomesPer1k22' : 'newHomesPer1k24'
 
     if(isMapLoaded) {
@@ -156,9 +155,17 @@ function Map() {
             ]
       )
     }
-  
-
   }, [year, isMapLoaded])
+
+  useEffect(() => {
+		if(selectedFeature === null || !isMapLoaded) return 
+
+		mapRef.current?.flyTo({
+			center: selectedFeature.geometry.coordinates,
+    		zoom: 9
+		})
+
+  },[selectedFeature])
 
   return (
     <div className="w-10/12">

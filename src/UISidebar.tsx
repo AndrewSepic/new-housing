@@ -1,13 +1,42 @@
 import metros from './assets/metros.json'
 import { useAppContext } from './Providers/AppContext'
 import type { ChangeEvent } from 'react'
+import { useState } from 'react'
+import type { USCityProperties } from '../scripts/data-prep'
+
+export type MetroFeature = {
+	type: string,
+  	geometry: {
+    	type: string,
+    	coordinates:[number, number],
+ 	 },
+  	properties: USCityProperties,
+}
+
+function sortMetros(metros:MetroFeature[], year: string): MetroFeature[] {
+	const key = year === '2022' ? 'newHomesPer1k22' : 'newHomesPer1k24'
+	return metros.sort((a,b) => Number(b.properties[key]) - Number(a.properties[key]))
+}
 
 const UISidebar = ({}) => {
-    const { setYear } = useAppContext()
+    const { year, setYear, setSelectedFeature } = useAppContext()
+	const [ searchInput, setSearchInput ] = useState('')
 
     function handleYearChange(e:ChangeEvent<HTMLSelectElement>) {
         setYear(e.target.value)
     }
+
+	function handleSearch(e:ChangeEvent<HTMLInputElement>) {
+		setSearchInput(e.target.value)
+	}
+
+	const sorted = sortMetros(metros.features as MetroFeature[], year);
+
+	const filtered = searchInput !== '' 
+		? sorted.filter(m => m.properties.name.toLowerCase().includes(searchInput.toLowerCase()))
+		: sorted
+
+	console.log(sorted)
 
     return (
         <div className='w-2/12 flex flex-col bg-white px-4 py-4'>
@@ -21,11 +50,15 @@ const UISidebar = ({}) => {
                     <option>2024</option>
                 </select>
             </div>
-            <label className="mr-2 text-l font-bold">Metros by Rank</label>
+			<label>Search</label>
+			<input onChange={handleSearch} placeholder="Search..." value={searchInput}></input>
+            <label className="mr-2 text-l font-bold">Metros</label>
             <div className="overflow-scroll h-full">
-                {metros.features.map( metro => (
-                    <div className="border-b mb-4 flex flex-col bg-slate-100 px-2 py-2">
-                        <div className="text-xs">Rank: {metro.properties.rank}</div>
+                {filtered.map( (metro, i) => (
+                    <div 
+						className="border-b mb-4 flex flex-col bg-slate-100 px-2 py-2 cursor-pointer hover:bg-slate-300"
+						onClick={() => setSelectedFeature(metro)}>
+                        <div className="text-xs">Rank: {i + 1}</div>
                         <div>{metro.properties.name}, {metro.properties.state}</div>
                     </div>
                 ))} 
