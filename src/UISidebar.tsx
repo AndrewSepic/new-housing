@@ -40,7 +40,9 @@ const UISidebar = ({}) => {
 
     return (
         <div className='w-2/12 flex flex-col bg-white px-4 py-4'>
-            <h3 className="text-2xl font-bold mb-4">Filters</h3>
+           	<h1 className="text-gray-900 font-bold text-xl mb-4">🏠🇺🇸 U.S. New Housing Starts</h1>
+       
+            <h3 className="text-xl font-bold mb-4">Filters</h3>
             <div className="flex justify-between items-center mb-4">
                 <label className="mr-2 text-l font-bold">Choose Year</label>
                 <select 
@@ -56,7 +58,7 @@ const UISidebar = ({}) => {
             <div className="overflow-scroll h-full">
                 {filtered.map( (metro, i) => (
                     <div 
-						className="border-b mb-4 flex flex-col bg-slate-100 px-2 py-2 cursor-pointer hover:bg-slate-300"
+						className="border-2 border-orange-300 rounded-md mb-4 flex flex-col bg-amber-50 px-2 py-2 cursor-pointer hover:bg-amber-100"
 						onClick={() => setSelectedFeature(metro)}>
                         <div className="text-xs">Rank: {i + 1}</div>
                         <div>{metro.properties.name}, {metro.properties.state}</div>

@@ -23,6 +23,7 @@ function Map() {
     mapRef.current = new mapboxgl.Map({
       accessToken: accessToken,
       container: mapContainerRef.current!,
+	  style: 'mapbox://styles/andrew-sepic-personal/cmwz730m601kt01sa7dci9nwm',
       center: center,
       zoom: 4,
       config: {
@@ -173,7 +174,7 @@ function Map() {
         margin: '10px 10px 0 0',
         width: 300,
         right: 0,
-        top: 76,
+        top: 0,
         position: 'absolute',
         zIndex: 10,
       }}>
