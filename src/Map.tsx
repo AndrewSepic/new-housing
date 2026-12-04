@@ -25,113 +25,100 @@ function Map() {
       container: mapContainerRef.current!,
 	  style: 'mapbox://styles/andrew-sepic-personal/cmwz730m601kt01sa7dci9nwm',
       center: center,
-      zoom: 4,
-      config: {
-        basemap: {
-            theme: 'faded',
-            colorMotorways: "#e5f5dc",
-            colorTrunks: "#e5f5dc",
-            colorRoads: "#e5f5dc",
-            colorGreenspace: "#e3eece",
-            showPedestrianRoads: false,
-            showPointOfInterestLabels: false,
-            showRoadLabels: false,
-            showIndoorLabels: false,
-            colorPlaceLabels: "#574b1e",
-            colorAdminBoundaries: "#907a4c",
-            //colorWater: "#a9cadb"
-        }
-    },
+      zoom: 4
     })
 
     mapRef.current?.on('style.load', () => {
-
-      mapRef.current?.addSource('mapbox-dem', {
-        type: 'raster-dem',
-        url: 'mapbox://mapbox.mapbox-terrain-dem-v1',
-        tileSize: 512,
-        maxzoom: 14
-      });
-      mapRef.current?.setTerrain({ source: 'mapbox-dem', exaggeration: 2 });
 
       mapRef.current?.addSource('metros', {
         'type': 'geojson',
         'data':  metros
       })
 
+      console.log("metros", metros)
+
+        // mapRef.current?.addLayer({
+        //   id: 'metros-circles',
+        //   type: 'circle',
+        //   source: 'metros',
+        //   paint: {
+        //     'circle-radius': [
+        //       'interpolate', ['linear'], ['sqrt', ['get', 'population']],
+        //       244.95,   4,      // sqrt(60,000)
+        //       509.90,   10,     // sqrt(260,000)
+        //       1581.14,  17      // sqrt(2,500,000) — cap here
+        //     ],
+        //     'circle-stroke-color': '#FFFFFF',
+        //     'circle-stroke-width': 1
+        //   }
+        // })
+
         mapRef.current?.addLayer({
-          id: 'metros-circles',
-          type: 'circle',
-          slot: 'middle',
+          id: 'metros-polygons',
+          type: 'fill',
           source: 'metros',
-          paint: {
-            'circle-radius': [
-              'interpolate', ['linear'], ['sqrt', ['get', 'population']],
-              244.95,   4,      // sqrt(60,000)
-              509.90,   10,     // sqrt(260,000)
-              1581.14,  17      // sqrt(2,500,000) — cap here
-            ],
-            'circle-stroke-color': '#FFFFFF',
-            'circle-stroke-width': 1
+         'paint': {
+            'fill-color': '#0080ff', // blue color fill
+            'fill-opacity': 0.5
           }
         })
         setIsMapLoaded(true)
     })
 
      // Create a popup, but don't add it to the map yet
-    const popup = new mapboxgl.Popup({
-      closeButton: false,
-      closeOnClick: false,
-      offset: [0, -20]
-    });
+    // const popup = new mapboxgl.Popup({
+    //   closeButton: false,
+    //   closeOnClick: false,
+    //   offset: [0, -20]
+    // });
 
 
-	mapRef.current.addInteraction('city-click', {
-		type: 'click',
-		target: { layerId: 'metros-circles' },
-		handler: (e) => {
-			if(e.feature !== undefined && mapRef.current !== null) {
-				const city = e.feature.properties
-				popup
-				.setLngLat(e.lngLat)
-				.setHTML(`<div>
-					<ul>
-						<h3>${city.name}, ${city.state}</h3>
-						<li>Median Price: ${city.medianPrice}</li>
-						<li>Population: ${city.population}</li>
-						<li>New Homes Per 1K (2022): ${city.newHomesPer1k22}</li>
-						<li>New Homes Per 1K (2024): ${city.newHomesPer1k24}</li>
-						<li>Total New Homes (2022): ${city.totalNewHomes22}</li>
-						<li>Total New Homes (2024): ${city.totalNewHomes24}</li>
-					</ul>
-					</div>`)
-				.addTo(mapRef.current);
-			}
+	// mapRef.current.addInteraction('city-click', {
+	// 	type: 'click',
+	// 	target: { layerId: 'metros-circles' },
+	// 	handler: (e) => {
+	// 		if(e.feature !== undefined && mapRef.current !== null) {
+	// 			const city = e.feature.properties
+	// 			popup
+	// 			.setLngLat(e.lngLat)
+	// 			.setHTML(`<div>
+	// 				<ul>
+	// 					<h3>${city.name}, ${city.state}</h3>
+	// 					<li>Median Price: ${city.medianPrice}</li>
+	// 					<li>Population: ${city.population}</li>
+	// 					<li>New Homes Per 1K (2022): ${city.newHomesPer1k22}</li>
+	// 					<li>New Homes Per 1K (2024): ${city.newHomesPer1k24}</li>
+	// 					<li>Total New Homes (2022): ${city.totalNewHomes22}</li>
+	// 					<li>Total New Homes (2024): ${city.totalNewHomes24}</li>
+	// 				</ul>
+	// 				</div>`)
+	// 			.addTo(mapRef.current);
+	// 		}
 			
-		}
-	});
+	// 	}
+	// });
 	
 
-    // Change cursor to pointer when hovering over a layer
-    mapRef.current.addInteraction('mouseenter-interaction', {
-        type: 'mouseenter',
-        target: { layerId: 'metros-circles' },
-        handler: (e) => {
+    // // Change cursor to pointer when hovering over a layer
+    // mapRef.current.addInteraction('mouseenter-interaction', {
+    //     type: 'mouseenter',
+    //     target: { layerId: 'metros-circles' },
+    //     handler: (e) => {
 
-             mapRef.current.getCanvas().style.cursor = 'pointer';
-             // Position the popup at the cursor location and show it
+    //          mapRef.current.getCanvas().style.cursor = 'pointer';
+    //          // Position the popup at the cursor location and show it
     
-        }
-    });
+    //     }
+    // });
 
-    // Reset cursor when leaving the layer
-    mapRef.current.addInteraction('places-mouseleave-interaction', {
-        type: 'mouseleave',
-        target: { layerId: 'metros-circles' },
-        handler: () => {
-            mapRef.current.getCanvas().style.cursor = '';
-        }
-    });
+    // // Reset cursor when leaving the layer
+    // mapRef.current.addInteraction('places-mouseleave-interaction', {
+    //     type: 'mouseleave',
+    //     target: { layerId: 'metros-circles' },
+    //     handler: () => {
+    //         mapRef.current.getCanvas().style.cursor = '';
+    //     }
+    // });
 
 
 
@@ -144,17 +131,17 @@ function Map() {
     const currentYear = year.includes('22') ? 'newHomesPer1k22' : 'newHomesPer1k24'
 
     if(isMapLoaded) {
-      mapRef.current?.setPaintProperty('metros-circles', 'circle-color', [
-                'interpolate',
-                ['linear'],
-                ['get', currentYear],
-                //  0,   '#cde2fb',   // lightest — fewest new homes per 1K
-                  0,  '#86b6ef',
-                  20,  '#3987e5',
-                  40,  '#1c5cab',
-                  60,  '#0d366b'    // darkest — most new homes per 1K
-            ]
-      )
+      // mapRef.current?.setPaintProperty('metros-circles', 'circle-color', [
+      //           'interpolate',
+      //           ['linear'],
+      //           ['get', currentYear],
+      //           //  0,   '#cde2fb',   // lightest — fewest new homes per 1K
+      //             0,  '#86b6ef',
+      //             20,  '#3987e5',
+      //             40,  '#1c5cab',
+      //             60,  '#0d366b'    // darkest — most new homes per 1K
+      //       ]
+      // )
     }
   }, [year, isMapLoaded])
 

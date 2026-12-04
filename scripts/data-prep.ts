@@ -1,10 +1,11 @@
 import { parse } from 'csv-parse'
 import * as path from 'path'
 import * as fs from 'fs'
+import metroBoundaries from '../data/metro-boundaries.json' with { type: 'json'}
 
 type CsvCityData = {
 	Rank: number,
-    Metro: string,
+    Metro: string, // US Census - Core based statistical metro area 
     'New housing units authorized per 1k existing homes (2024)': string,
     'New housing units authorized per 1k existing homes (2022)':string,
     'Total new housing units authorized (2024)': string,
@@ -15,9 +16,9 @@ type CsvCityData = {
 }
 
 export type USCityProperties = {
-	rank: number;
     name: string;
     state: string;
+    MetroID: string;
     newHomesPer1k22: number; // 2022
     totalNewHomes22: number // 2022
     newHomesPer1k24: number; // 2024
@@ -25,15 +26,6 @@ export type USCityProperties = {
     medianPrice: number | null;
     population: number;
 }
-
-// type CityFeature = {
-//     type: "Feature",
-//     properties: USCityProperties,
-//     geometry: {
-//         type: "Point",
-//         coordinates: [number, number]
-//     }
-// }
 
 ( async () => {
 
@@ -59,8 +51,8 @@ export type USCityProperties = {
                 const [city, state] = c.Metro.split(',')
  
                 const singleCity:USCityProperties = {
-					rank: c['Rank'],
                     name: city,
+                    MetroID: c.Metro,
                     state: state.trim(),
                     newHomesPer1k22: toNumber(c['New housing units authorized per 1k existing homes (2022)']),
                     totalNewHomes22: toNumber(c['Total new housing units authorized (2022)']),
@@ -73,11 +65,10 @@ export type USCityProperties = {
                 // Geocode City & State
                 let coordinates
                 try {
-                    const structuredQuery = new URLSearchParams({place: city, region: state}).toString();
-                    const geocode = await fetch(`https://api.mapbox.com/search/geocode/v6/forward?q=${structuredQuery}&access_token=${MAPBOX_ACCESS_TOKEN}`)
-                    const result = await geocode.json();
-                    coordinates = result.features[0].geometry.coordinates
-                    console.log(city, state, ':', coordinates)
+                    const match = metroBoundaries.features.find( el => el.properties.NAME == c.Metro)
+                    if(match !== undefined) {
+                         coordinates = match.geometry.coordinates
+                     }
                 } catch(err) {
                     reject(err)
                 }
@@ -93,7 +84,6 @@ export type USCityProperties = {
             })).then(cities => resolve(cities))
         })
     })
-    console.log("metroGeojson", metroGeojson)
 
     fs.writeFile('./data/metros.json', JSON.stringify(metroGeojson, null, 2), (err) => {
         if(err) console.error(err);
