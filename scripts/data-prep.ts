@@ -65,10 +65,35 @@ export type USCityProperties = {
                 // Geocode City & State
                 let coordinates
                 try {
-                    const match = metroBoundaries.features.find( el => el.properties.NAME == c.Metro)
+                    let match = metroBoundaries.features.find(el => el.properties.NAME.includes(c.Metro))
                     if(match !== undefined) {
                          coordinates = match.geometry.coordinates
-                     }
+                     } else {
+						// Try first string only 
+						// Grand Rapids-Wyoming-Kentwood, MI => Grand Rapids, MI
+					const [first, ...rest] = c.Metro.split('-');
+					
+					let [ _stuff, state] = rest[rest.length - 1].split(',')
+					// console.log(rest)
+					// if (state === undefined) {
+					// 		const [_stuff, state2] = rest[rest.length - 1].split(',')
+					// 		state = state2 + '-' + rest[rest.length - 1];
+					// 		console.log("state is", state)
+					// 	}
+	
+
+					const updatedMetro = first + ',' + state
+					console.log("updated to", updatedMetro)
+
+					match = metroBoundaries.features.find(el => el.properties.NAME.includes(updatedMetro))
+						if(match !== undefined) {
+                        	 coordinates = match.geometry.coordinates
+                     	} else {
+							console.log("Couldn't find:", c.Metro,' or ', updatedMetro)
+						}
+				
+
+					 }
                 } catch(err) {
                     reject(err)
                 }
@@ -77,7 +102,7 @@ export type USCityProperties = {
                     "type": "Feature",
                     "properties": singleCity,
                     "geometry": {
-                        "type": "Point",
+                        "type": "Polygon",
                         "coordinates": coordinates
                     }
                 }

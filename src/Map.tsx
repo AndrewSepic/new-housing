@@ -1,7 +1,7 @@
 import { useRef, useEffect, useState } from 'react'
 import mapboxgl from 'mapbox-gl'
 import { SearchBox } from '@mapbox/search-js-react'
-import metros from './assets/metros.json'
+import metros from './assets/metros.json' with { type: 'json' };
 import { useAppContext } from './Providers/AppContext'
 
 import 'mapbox-gl/dist/mapbox-gl.css'
@@ -28,14 +28,14 @@ function Map() {
       zoom: 4
     })
 
-    mapRef.current?.on('style.load', () => {
+    mapRef.current?.on('load', () => {
 
       mapRef.current?.addSource('metros', {
         'type': 'geojson',
-        'data':  metros
+        'data': metros
       })
 
-      console.log("metros", metros)
+    //   console.log("metros", metros)
 
         // mapRef.current?.addLayer({
         //   id: 'metros-circles',
@@ -53,15 +53,29 @@ function Map() {
         //   }
         // })
 
-        mapRef.current?.addLayer({
+		mapRef.current?.addLayer({
           id: 'metros-polygons',
           type: 'fill',
           source: 'metros',
-         'paint': {
-            'fill-color': '#0080ff', // blue color fill
+		  layout: {},
+          paint: {
+            'fill-color': '#3d40a2', // blue color fill
             'fill-opacity': 0.5
           }
         })
+		mapRef.current?.addLayer({
+			id: 'outline',
+            type: 'line',
+            source: 'metros',
+            'layout': {},
+            'paint': {
+                'line-color': '#3d40a2',
+                'line-width': 3
+            }
+		})
+
+		mapRef.current?.on('error', (e) => console.log(e.error)) 
+     
         setIsMapLoaded(true)
     })
 

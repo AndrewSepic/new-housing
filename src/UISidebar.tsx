@@ -37,14 +37,10 @@ const UISidebar = ({}) => {
 	// Rank is derived by sorted value of each years newHousesPer1K & stored so that rank
 	// persists filtering
 	const rank = Object.fromEntries(sorted.map((metro, idx) => [metro.properties.name, idx +1]))
-
-	console.log('rank', rank)
 	
 	const filtered = searchInput !== '' 
 		? sorted.filter(m => m.properties.name.toLowerCase().includes(searchInput.toLowerCase()))
 		: sorted
-
-	console.log(sorted)
 
     return (
         <div className='w-2/12 flex flex-col bg-white px-4 py-4'>
