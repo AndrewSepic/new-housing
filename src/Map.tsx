@@ -3,6 +3,7 @@ import mapboxgl from 'mapbox-gl'
 import { SearchBox } from '@mapbox/search-js-react'
 import metros from './assets/metros.json' with { type: 'json' };
 import { useAppContext } from './Providers/AppContext'
+import { centerOfMass } from '@turf/turf';
 
 import 'mapbox-gl/dist/mapbox-gl.css'
 import './App.css'
@@ -162,9 +163,14 @@ function Map() {
   useEffect(() => {
 		if(selectedFeature === null || !isMapLoaded) return 
 
+    console.log("selectedFeature", selectedFeature)
+
+    const center = centerOfMass(selectedFeature).geometry.coordinates
+    console.log(center)
+
 		mapRef.current?.flyTo({
-			center: selectedFeature.geometry.coordinates,
-    		zoom: 9
+			center: center,
+    	zoom: 9
 		})
 
   },[selectedFeature])

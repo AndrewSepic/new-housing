@@ -1,7 +1,7 @@
 import { parse } from 'csv-parse'
 import * as path from 'path'
 import * as fs from 'fs'
-import metroBoundaries from '../data/metro-boundaries.json' with { type: 'json'}
+import metroBoundaries from '../data/cbsa.json' with { type: 'json'}
 
 type CsvCityData = {
 	Rank: number,
@@ -70,6 +70,7 @@ export type USCityProperties = {
                          coordinates = match.geometry.coordinates
                      } else {
 						// Try first string only 
+                        console.log("could not find ", c.Metro)
 						// Grand Rapids-Wyoming-Kentwood, MI => Grand Rapids, MI
 					const [first, ...rest] = c.Metro.split('-');
 					
@@ -110,7 +111,7 @@ export type USCityProperties = {
         })
     })
 
-    fs.writeFile('./data/metros.json', JSON.stringify(metroGeojson, null, 2), (err) => {
+    fs.writeFile('./src/assets/metros.json', JSON.stringify(metroGeojson, null, 2), (err) => {
         if(err) console.error(err);
         else console.log("Wrote Cities geojson")
     })
